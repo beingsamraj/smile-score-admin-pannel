@@ -50,6 +50,22 @@ def init_db() -> None:
                 if col_name not in face_cols:
                     db.execute(text(f"ALTER TABLE face_templates ADD COLUMN {col_name} {col_type}"))
                     logger.info(f"Migrated face_templates table: added {col_name} column.")
+
+            # Migrate fingerprint_records columns if missing
+            fp_cols = [row[1] for row in db.execute(text("PRAGMA table_info(fingerprint_records)")).fetchall()]
+            fp_migrations = [
+                ("finger_name", "VARCHAR(64) DEFAULT 'Right Index'"),
+                ("scan_index", "INTEGER DEFAULT 1"),
+                ("template_format", "VARCHAR(32) DEFAULT 'OPENCV_RIDGE_128'"),
+                ("embedding", "TEXT"),
+                ("preview_path", "VARCHAR(512)"),
+                ("quality_score", "FLOAT DEFAULT 1.0"),
+                ("device_name", "VARCHAR(128)"),
+            ]
+            for col_name, col_type in fp_migrations:
+                if col_name not in fp_cols:
+                    db.execute(text(f"ALTER TABLE fingerprint_records ADD COLUMN {col_name} {col_type}"))
+                    logger.info(f"Migrated fingerprint_records table: added {col_name} column.")
             db.commit()
         except Exception as mig_err:
             logger.warning(f"Column migration check note: {mig_err}")

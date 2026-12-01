@@ -405,3 +405,108 @@ class FaceIdentifyResponse(BaseModel):
     matched_angle: Optional[str] = None
     message: str
 
+
+# -------------------------------------------------------------
+# Dedicated Fingerprint Management & Biometrics Schemas
+# -------------------------------------------------------------
+class FingerprintSampleInput(BaseModel):
+    scan_index: int  # 1, 2, 3
+    finger_index: int = 1  # 1 to 10
+    finger_name: str = "Right Index"
+    template_format: str = "OPENCV_RIDGE_128"  # OPENCV_RIDGE_128 | ISO_19794_2 | ANSI_378 | SDK_RAW
+    image_base64: Optional[str] = None
+    raw_template_data: Optional[str] = None
+    device_name: Optional[str] = "USB Optical Scanner"
+    quality_score: Optional[float] = None
+
+
+class FingerprintEnrollmentBatchRequest(BaseModel):
+    samples: List[FingerprintSampleInput]  # 3 sequential scan passes
+
+
+class FingerprintRecordResponse(BaseModel):
+    id: str
+    employee_id: str
+    finger_index: int
+    finger_name: str
+    scan_index: int
+    template_format: str
+    preview_url: Optional[str] = None
+    quality_score: float
+    device_name: Optional[str] = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class FingerprintSummaryResponse(BaseModel):
+    total_employees: int
+    enrolled_employees: int
+    pending_employees: int
+    total_fingerprint_records: int
+
+
+class FingerprintEmployeeItemResponse(BaseModel):
+    id: str
+    employee_id: str
+    full_name: str
+    factory_name: Optional[str] = None
+    department_name: Optional[str] = None
+    assigned_hr_name: Optional[str] = None
+    is_active: bool
+    has_fingerprint_enrolled: bool
+    samples_count: int
+    enrolled_fingers: List[str] = []
+    primary_preview_url: Optional[str] = None
+    enrolled_at: Optional[datetime] = None
+
+
+class FingerprintVerifyRequest(BaseModel):
+    employee_id: str
+    image_base64: Optional[str] = None
+    raw_template_data: Optional[str] = None
+    threshold: Optional[float] = 0.70
+
+
+class FingerprintVerifyResponse(BaseModel):
+    is_match: bool
+    confidence_score: float
+    confidence_percentage: float
+    matched_finger: Optional[str] = None
+    message: str
+
+
+class FingerprintIdentifyRequest(BaseModel):
+    image_base64: Optional[str] = None
+    raw_template_data: Optional[str] = None
+    threshold: Optional[float] = 0.70
+
+
+class FingerprintIdentifyResponse(BaseModel):
+    is_identified: bool
+    matched_employee: Optional[FingerprintEmployeeItemResponse] = None
+    confidence_score: float
+    confidence_percentage: float
+    matched_finger: Optional[str] = None
+    message: str
+
+
+class ScannerSimulateRequest(BaseModel):
+    seed_key: str = "demo_finger"
+    scan_variation: int = 0
+    finger_index: int = 1
+    finger_name: str = "Right Index"
+    device_name: str = "Simulated Optical SDK Scanner"
+
+
+class ScannerCapturePayloadResponse(BaseModel):
+    image_base64: str
+    raw_template_data: str
+    template_format: str
+    quality_score: float
+    device_name: str
+    finger_index: int
+    finger_name: str
+
+

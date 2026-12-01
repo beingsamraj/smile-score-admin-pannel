@@ -327,3 +327,80 @@ export interface FaceIdentifyResult {
   message: string;
 }
 
+// -------------------------------------------------------------
+// Fingerprint Management & Scanner SDK Types
+// -------------------------------------------------------------
+export interface FingerprintSampleInput {
+  scan_index: number;
+  finger_index: number;
+  finger_name: string;
+  template_format: string;
+  image_base64?: string;
+  raw_template_data?: string;
+  device_name?: string;
+  quality_score?: number;
+}
+
+export interface FingerprintSummary {
+  total_employees: number;
+  enrolled_employees: number;
+  pending_employees: number;
+  total_fingerprint_records: number;
+}
+
+export interface FingerprintEmployeeItem {
+  id: string;
+  employee_id: string;
+  full_name: string;
+  factory_name?: string | null;
+  department_name?: string | null;
+  assigned_hr_name?: string | null;
+  is_active: boolean;
+  has_fingerprint_enrolled: boolean;
+  samples_count: number;
+  enrolled_fingers: string[];
+  primary_preview_url?: string | null;
+  enrolled_at?: string | null;
+}
+
+export interface FingerprintRecord {
+  id: string;
+  employee_id: string;
+  finger_index: number;
+  finger_name: string;
+  scan_index: number;
+  template_format: string;
+  preview_url?: string | null;
+  quality_score: number;
+  device_name?: string | null;
+  created_at: string;
+}
+
+export interface FingerprintVerifyResult {
+  is_match: boolean;
+  confidence_score: number;
+  confidence_percentage: number;
+  matched_finger?: string | null;
+  message: string;
+}
+
+export interface FingerprintIdentifyResult {
+  is_identified: boolean;
+  matched_employee?: FingerprintEmployeeItem | null;
+  confidence_score: number;
+  confidence_percentage: number;
+  matched_finger?: string | null;
+  message: string;
+}
+
+export interface ScannerCapturePayload {
+  image_base64: string;
+  raw_template_data: string;
+  template_format: string;
+  quality_score: number;
+  device_name: string;
+  finger_index: number;
+  finger_name: string;
+}
+
+

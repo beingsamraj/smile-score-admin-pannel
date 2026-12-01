@@ -11,6 +11,7 @@ import {
   UserCog,
   Users,
   Camera,
+  Fingerprint,
   LogOut,
   Shield,
   Server,
@@ -67,6 +68,12 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ backendStatus = "onl
       name: "Face Biometrics",
       href: "/faces",
       icon: Camera,
+      badge: null,
+    },
+    {
+      name: "Fingerprints",
+      href: "/fingerprints",
+      icon: Fingerprint,
       badge: "New",
     },
   ];

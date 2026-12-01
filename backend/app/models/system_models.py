@@ -221,8 +221,15 @@ class FingerprintRecord(Base):
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     employee_id = Column(String(36), ForeignKey("employees.id", ondelete="CASCADE"), nullable=False, index=True)
-    finger_index = Column(Integer, default=0, nullable=False)
-    template_data = Column(Text, nullable=False)
+    finger_index = Column(Integer, default=1, nullable=False)  # 1-10 ISO finger index
+    finger_name = Column(String(64), default="Right Index", nullable=False)
+    scan_index = Column(Integer, default=1, nullable=False)  # Sequential scan pass (1, 2, 3)
+    template_format = Column(String(32), default="OPENCV_RIDGE_128", nullable=False)  # OPENCV_RIDGE_128, ISO_19794_2, ANSI_378
+    template_data = Column(Text, nullable=False)  # Compressed template / SDK payload
+    embedding = Column(Text, nullable=True)  # Compressed 128-d normalized ridge vector
+    preview_path = Column(String(512), nullable=True)  # Compressed WebP ridge preview path
+    quality_score = Column(Float, default=1.0, nullable=False)
+    device_name = Column(String(128), nullable=True)
     created_at = Column(DateTime, default=get_utc_now, nullable=False)
 
 

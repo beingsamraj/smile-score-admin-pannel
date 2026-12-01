@@ -457,4 +457,90 @@ export const api = {
       body: JSON.stringify({ image_base64: imageBase64, threshold }),
     });
   },
+
+  // -------------------------------------------------------------
+  // Dedicated Fingerprint Management & SDK APIs
+  // -------------------------------------------------------------
+  getFingerprintSummary: async (): Promise<import("@/types/api").FingerprintSummary> => {
+    return request<import("@/types/api").FingerprintSummary>("/fingerprints/summary");
+  },
+
+  getFingerprintRoster: async (options?: {
+    factory_id?: string;
+    department_id?: string;
+    status?: "all" | "enrolled" | "pending";
+    search?: string;
+  }): Promise<import("@/types/api").FingerprintEmployeeItem[]> => {
+    const params = new URLSearchParams();
+    if (options?.factory_id) params.append("factory_id", options.factory_id);
+    if (options?.department_id) params.append("department_id", options.department_id);
+    if (options?.status && options.status !== "all") params.append("status", options.status);
+    if (options?.search) params.append("search", options.search);
+    const qs = params.toString() ? `?${params.toString()}` : "";
+    return request<import("@/types/api").FingerprintEmployeeItem[]>(`/fingerprints${qs}`);
+  },
+
+  getFingerprintRecords: async (
+    employeeId: string
+  ): Promise<import("@/types/api").FingerprintRecord[]> => {
+    return request<import("@/types/api").FingerprintRecord[]>(`/fingerprints/${employeeId}/records`);
+  },
+
+  enrollFingerprintBatch: async (
+    employeeId: string,
+    samples: import("@/types/api").FingerprintSampleInput[]
+  ): Promise<ApiResponseSuccess> => {
+    return request<ApiResponseSuccess>(`/fingerprints/enroll/${employeeId}`, {
+      method: "POST",
+      body: JSON.stringify({ samples }),
+    });
+  },
+
+  deleteFingerprintBiometrics: async (employeeId: string): Promise<ApiResponseSuccess> => {
+    return request<ApiResponseSuccess>(`/fingerprints/${employeeId}`, {
+      method: "DELETE",
+    });
+  },
+
+  deleteFingerprintRecord: async (recordId: string): Promise<ApiResponseSuccess> => {
+    return request<ApiResponseSuccess>(`/fingerprints/records/${recordId}`, {
+      method: "DELETE",
+    });
+  },
+
+  verifyFingerprint: async (payload: {
+    employee_id: string;
+    image_base64?: string;
+    raw_template_data?: string;
+    threshold?: number;
+  }): Promise<import("@/types/api").FingerprintVerifyResult> => {
+    return request<import("@/types/api").FingerprintVerifyResult>("/fingerprints/verify", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  identifyFingerprint: async (payload: {
+    image_base64?: string;
+    raw_template_data?: string;
+    threshold?: number;
+  }): Promise<import("@/types/api").FingerprintIdentifyResult> => {
+    return request<import("@/types/api").FingerprintIdentifyResult>("/fingerprints/identify", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  simulateScannerCapture: async (payload: {
+    seed_key: string;
+    scan_variation: number;
+    finger_index: number;
+    finger_name: string;
+    device_name?: string;
+  }): Promise<import("@/types/api").ScannerCapturePayload> => {
+    return request<import("@/types/api").ScannerCapturePayload>("/fingerprints/scanner/simulate", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
 };

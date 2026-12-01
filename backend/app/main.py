@@ -14,6 +14,7 @@ from app.routers import (
     hr,
     employees,
     faces,
+    fingerprints,
     recognition,
     dashboard,
     reports,
@@ -93,6 +94,7 @@ app.include_router(departments.router, prefix=settings.API_V1_STR)
 app.include_router(hr.router, prefix=settings.API_V1_STR)
 app.include_router(employees.router, prefix=settings.API_V1_STR)
 app.include_router(faces.router, prefix=settings.API_V1_STR)
+app.include_router(fingerprints.router, prefix=settings.API_V1_STR)
 app.include_router(recognition.router, prefix=settings.API_V1_STR)
 app.include_router(dashboard.router, prefix=settings.API_V1_STR)
 app.include_router(reports.router, prefix=settings.API_V1_STR)
