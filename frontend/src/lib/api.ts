@@ -543,4 +543,89 @@ export const api = {
       body: JSON.stringify(payload),
     });
   },
+
+  // -------------------------------------------------------------
+  // Emotion Monitoring & Kiosk Ingestion APIs
+  // -------------------------------------------------------------
+  getEmotionSummary: async (options?: {
+    factory_id?: string;
+    department_id?: string;
+    employee_id?: string;
+    emotion?: string;
+    status?: string;
+    search?: string;
+    start_date?: string;
+    end_date?: string;
+  }): Promise<import("@/types/api").EmotionSummary> => {
+    const params = new URLSearchParams();
+    if (options?.factory_id) params.append("factory_id", options.factory_id);
+    if (options?.department_id) params.append("department_id", options.department_id);
+    if (options?.employee_id) params.append("employee_id", options.employee_id);
+    if (options?.emotion && options.emotion !== "all") params.append("emotion", options.emotion);
+    if (options?.status && options.status !== "all") params.append("status", options.status);
+    if (options?.search) params.append("search", options.search);
+    if (options?.start_date) params.append("start_date", options.start_date);
+    if (options?.end_date) params.append("end_date", options.end_date);
+    const qs = params.toString() ? `?${params.toString()}` : "";
+    return request<import("@/types/api").EmotionSummary>(`/recognition/summary${qs}`);
+  },
+
+  getEmotionHistory: async (options?: {
+    factory_id?: string;
+    department_id?: string;
+    employee_id?: string;
+    emotion?: string;
+    status?: string;
+    search?: string;
+    start_date?: string;
+    end_date?: string;
+    page?: number;
+    size?: number;
+  }): Promise<import("@/types/api").EmotionPaginated> => {
+    const params = new URLSearchParams();
+    if (options?.factory_id) params.append("factory_id", options.factory_id);
+    if (options?.department_id) params.append("department_id", options.department_id);
+    if (options?.employee_id) params.append("employee_id", options.employee_id);
+    if (options?.emotion && options.emotion !== "all") params.append("emotion", options.emotion);
+    if (options?.status && options.status !== "all") params.append("status", options.status);
+    if (options?.search) params.append("search", options.search);
+    if (options?.start_date) params.append("start_date", options.start_date);
+    if (options?.end_date) params.append("end_date", options.end_date);
+    if (options?.page) params.append("page", options.page.toString());
+    if (options?.size) params.append("size", options.size.toString());
+    const qs = params.toString() ? `?${params.toString()}` : "";
+    return request<import("@/types/api").EmotionPaginated>(`/recognition/history${qs}`);
+  },
+
+  getEmployeeEmotionHistory: async (employeeId: string, limit = 50): Promise<RecognitionLog[]> => {
+    return request<RecognitionLog[]>(`/recognition/employees/${employeeId}/history?limit=${limit}`);
+  },
+
+  captureEmotionLog: async (
+    payload: import("@/types/api").EmotionCaptureInput
+  ): Promise<RecognitionLog> => {
+    return request<RecognitionLog>("/recognition/capture", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  analyzeCameraEmotion: async (payload: {
+    image_base64: string;
+    employee_id?: string;
+    verification_method?: string;
+    device_id?: string;
+    notes?: string;
+  }): Promise<import("@/types/api").CameraAnalyzeResult> => {
+    return request<import("@/types/api").CameraAnalyzeResult>("/recognition/analyze-camera", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteEmotionLog: async (logId: string): Promise<ApiResponseSuccess> => {
+    return request<ApiResponseSuccess>(`/recognition/logs/${logId}`, {
+      method: "DELETE",
+    });
+  },
 };

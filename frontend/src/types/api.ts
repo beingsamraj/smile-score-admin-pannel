@@ -257,12 +257,63 @@ export interface FaceEnrollmentResponse {
 
 export interface RecognitionLog {
   id: string;
+  employee_uuid?: string | null;
   employee_id: string;
   employee_name: string;
+  factory_id?: string | null;
+  factory_name?: string | null;
+  department_id?: string | null;
+  department_name?: string | null;
   smile_score: number;
   confidence: number;
+  dominant_emotion?: string;
+  emotion_breakdown?: string | null;
+  verification_method?: string;
+  device_id?: string | null;
+  notes?: string | null;
   timestamp: string;
   status: "verified" | "flagged" | "rejected";
+}
+
+export interface EmotionSummary {
+  total_scans: number;
+  average_smile_score: number;
+  positive_count: number;
+  positive_rate: number;
+  flagged_count: number;
+  emotion_distribution: Record<string, number>;
+}
+
+export interface EmotionPaginated {
+  items: RecognitionLog[];
+  total: number;
+  page: number;
+  size: number;
+  total_pages: number;
+}
+
+export interface EmotionCaptureInput {
+  employee_id: string;
+  smile_score?: number;
+  confidence?: number;
+  dominant_emotion?: string;
+  verification_method?: string;
+  device_id?: string;
+  status?: string;
+  notes?: string;
+}
+
+export interface CameraAnalyzeResult {
+  identified: boolean;
+  employee_id?: string | null;
+  employee_name?: string | null;
+  face_confidence: number;
+  smile_score: number;
+  confidence: number;
+  dominant_emotion: string;
+  emotion_breakdown: Record<string, number>;
+  log?: RecognitionLog | null;
+  message: string;
 }
 
 export interface ApiResponseSuccess {

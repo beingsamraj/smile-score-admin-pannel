@@ -66,6 +66,25 @@ def init_db() -> None:
                 if col_name not in fp_cols:
                     db.execute(text(f"ALTER TABLE fingerprint_records ADD COLUMN {col_name} {col_type}"))
                     logger.info(f"Migrated fingerprint_records table: added {col_name} column.")
+
+            # Migrate emotion_logs columns if missing
+            emo_cols = [row[1] for row in db.execute(text("PRAGMA table_info(emotion_logs)")).fetchall()]
+            emo_migrations = [
+                ("employee_uuid", "VARCHAR(36)"),
+                ("factory_id", "VARCHAR(36)"),
+                ("factory_name", "VARCHAR(128)"),
+                ("department_id", "VARCHAR(36)"),
+                ("department_name", "VARCHAR(128)"),
+                ("dominant_emotion", "VARCHAR(32) DEFAULT 'happy'"),
+                ("emotion_breakdown", "TEXT"),
+                ("verification_method", "VARCHAR(32) DEFAULT 'face'"),
+                ("device_id", "VARCHAR(64)"),
+                ("notes", "TEXT"),
+            ]
+            for col_name, col_type in emo_migrations:
+                if col_name not in emo_cols:
+                    db.execute(text(f"ALTER TABLE emotion_logs ADD COLUMN {col_name} {col_type}"))
+                    logger.info(f"Migrated emotion_logs table: added {col_name} column.")
             db.commit()
         except Exception as mig_err:
             logger.warning(f"Column migration check note: {mig_err}")

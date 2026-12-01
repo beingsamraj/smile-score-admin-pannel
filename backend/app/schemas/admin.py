@@ -316,15 +316,76 @@ class EmployeePaginatedResponse(BaseModel):
 
 class RecognitionLogResponse(BaseModel):
     id: str
+    employee_uuid: Optional[str] = None
     employee_id: str
     employee_name: str
+    factory_id: Optional[str] = None
+    factory_name: Optional[str] = None
+    department_id: Optional[str] = None
+    department_name: Optional[str] = None
     smile_score: float
     confidence: float
+    dominant_emotion: str = "happy"
+    emotion_breakdown: Optional[str] = None
+    verification_method: str = "face"
+    device_id: Optional[str] = None
+    notes: Optional[str] = None
     timestamp: datetime
     status: str
 
     class Config:
         from_attributes = True
+
+
+class EmotionCaptureRequest(BaseModel):
+    employee_id: str  # UUID or numeric string employee_id
+    smile_score: Optional[float] = Field(None, ge=0.0, le=100.0)
+    confidence: Optional[float] = Field(0.95, ge=0.0, le=1.0)
+    dominant_emotion: Optional[str] = "happy"  # happy, neutral, sad, surprised, angry, stressed
+    emotion_breakdown: Optional[dict] = None
+    verification_method: str = "kiosk"  # face, fingerprint, kiosk, manual
+    device_id: Optional[str] = "KIOSK-01"
+    status: Optional[str] = None  # auto-derived if None (verified / flagged / rejected)
+    notes: Optional[str] = None
+    image_base64: Optional[str] = None  # Optional frame for OpenCV smile analysis
+
+
+class CameraAnalyzeRequest(BaseModel):
+    image_base64: str
+    employee_id: Optional[str] = None  # If omitted, auto-identifies via 1:N face engine
+    verification_method: str = "face"
+    device_id: Optional[str] = "WEB-CAM-KIOSK"
+    notes: Optional[str] = None
+
+
+class CameraAnalyzeResponse(BaseModel):
+    identified: bool
+    employee_id: Optional[str] = None
+    employee_name: Optional[str] = None
+    face_confidence: float = 0.0
+    smile_score: float
+    confidence: float
+    dominant_emotion: str
+    emotion_breakdown: dict
+    log: Optional[RecognitionLogResponse] = None
+    message: str
+
+
+class EmotionSummaryResponse(BaseModel):
+    total_scans: int
+    average_smile_score: float
+    positive_count: int
+    positive_rate: float
+    flagged_count: int
+    emotion_distribution: dict
+
+
+class EmotionPaginatedResponse(BaseModel):
+    items: List[RecognitionLogResponse]
+    total: int
+    page: int
+    size: int
+    total_pages: int
 
 
 class MessageResponse(BaseModel):

@@ -238,11 +238,21 @@ class EmotionLog(Base):
     __tablename__ = "emotion_logs"
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()), index=True)
+    employee_uuid = Column(String(36), ForeignKey("employees.id", ondelete="SET NULL"), nullable=True, index=True)
     employee_id = Column(String(64), nullable=False, index=True)
     employee_name = Column(String(128), nullable=False)
+    factory_id = Column(String(36), nullable=True, index=True)
+    factory_name = Column(String(128), nullable=True)
+    department_id = Column(String(36), nullable=True, index=True)
+    department_name = Column(String(128), nullable=True)
     smile_score = Column(Float, nullable=False)
     confidence = Column(Float, nullable=False)
-    status = Column(String(32), default="verified", nullable=False)
+    dominant_emotion = Column(String(32), default="happy", nullable=False, index=True)  # happy, neutral, sad, surprised, angry, stressed
+    emotion_breakdown = Column(Text, nullable=True)  # JSON string
+    verification_method = Column(String(32), default="face", nullable=False)  # face, fingerprint, kiosk, manual
+    device_id = Column(String(64), nullable=True)
+    status = Column(String(32), default="verified", nullable=False)  # verified, flagged, rejected
+    notes = Column(Text, nullable=True)
     timestamp = Column(DateTime, default=get_utc_now, nullable=False, index=True)
     raw_payload = Column(Text, nullable=True)
 
