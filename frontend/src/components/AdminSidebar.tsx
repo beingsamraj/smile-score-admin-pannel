@@ -13,6 +13,7 @@ import {
   Camera,
   Fingerprint,
   Activity,
+  FileSpreadsheet,
   LogOut,
   Shield,
   Server,
@@ -81,6 +82,12 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ backendStatus = "onl
       name: "Emotion Logs",
       href: "/emotions",
       icon: Activity,
+      badge: null,
+    },
+    {
+      name: "Reports & Exports",
+      href: "/reports",
+      icon: FileSpreadsheet,
       badge: "New",
     },
   ];

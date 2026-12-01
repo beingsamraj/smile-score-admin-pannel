@@ -395,6 +395,22 @@ export interface DashboardAnalytics {
   top_performers: TopPerformerItem[];
 }
 
+// -------------------------------------------------------------
+// Reports & Exports Types
+// -------------------------------------------------------------
+export type ReportType = "smile_scores" | "attendance" | "audit_logs";
+export type ExportFormat = "pdf" | "excel" | "csv";
+
+export interface ReportPreview {
+  report_type: ReportType;
+  title: string;
+  subtitle: string;
+  columns: string[];
+  rows: (string | number | null)[][];
+  total_rows: number;
+  summary: Record<string, number | string>;
+}
+
 export interface ApiResponseSuccess {
   success: boolean;
   message: string;

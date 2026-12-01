@@ -646,4 +646,90 @@ export const api = {
       `/dashboard/analytics?${params.toString()}`
     );
   },
+
+  // -------------------------------------------------------------
+  // Reports & Exports APIs
+  // -------------------------------------------------------------
+  getReportPreview: async (options: {
+    report_type: import("@/types/api").ReportType;
+    factory_id?: string;
+    department_id?: string;
+    start_date?: string;
+    end_date?: string;
+    search?: string;
+    limit?: number;
+  }): Promise<import("@/types/api").ReportPreview> => {
+    const params = new URLSearchParams({ report_type: options.report_type });
+    if (options.factory_id) params.append("factory_id", options.factory_id);
+    if (options.department_id) params.append("department_id", options.department_id);
+    if (options.start_date) params.append("start_date", options.start_date);
+    if (options.end_date) params.append("end_date", options.end_date);
+    if (options.search) params.append("search", options.search);
+    if (options.limit) params.append("limit", options.limit.toString());
+    return request<import("@/types/api").ReportPreview>(`/reports/preview?${params.toString()}`);
+  },
+
+  downloadReport: async (options: {
+    report_type: import("@/types/api").ReportType;
+    export_format: import("@/types/api").ExportFormat;
+    factory_id?: string;
+    department_id?: string;
+    start_date?: string;
+    end_date?: string;
+    search?: string;
+  }): Promise<string> => {
+    const params = new URLSearchParams({
+      report_type: options.report_type,
+      export_format: options.export_format,
+    });
+    if (options.factory_id) params.append("factory_id", options.factory_id);
+    if (options.department_id) params.append("department_id", options.department_id);
+    if (options.start_date) params.append("start_date", options.start_date);
+    if (options.end_date) params.append("end_date", options.end_date);
+    if (options.search) params.append("search", options.search);
+
+    const url = `${API_BASE_URL}/reports/export?${params.toString()}`;
+    const response = await fetch(url, {
+      method: "GET",
+      headers: {
+        ...getAuthHeader(),
+      },
+    });
+
+    if (response.status === 401) {
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("admin_access_token");
+        window.dispatchEvent(new Event("auth:unauthorized"));
+      }
+      throw new ApiError("Session expired or unauthorized.", 401);
+    }
+
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new ApiError(err.detail || "Failed to export report.", response.status);
+    }
+
+    const blob = await response.blob();
+    const disposition = response.headers.get("content-disposition") || "";
+    const match = disposition.match(/filename="?([^"]+)"?/i);
+    const ext =
+      options.export_format === "excel"
+        ? "xlsx"
+        : options.export_format === "pdf"
+        ? "pdf"
+        : "csv";
+    const filename = match ? match[1] : `${options.report_type}_report.${ext}`;
+
+    if (typeof window !== "undefined") {
+      const blobUrl = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(blobUrl);
+    }
+    return filename;
+  },
 };
