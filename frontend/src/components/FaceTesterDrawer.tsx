@@ -2,14 +2,10 @@
 
 import React, { useRef, useState, useEffect, useCallback } from "react";
 import {
-  Camera,
   RefreshCw,
-  CheckCircle2,
   AlertTriangle,
   X,
   Scan,
-  ShieldCheck,
-  Building,
   UserCheck,
 } from "lucide-react";
 import { api } from "@/lib/api";
@@ -25,32 +21,33 @@ export const FaceTesterDrawer: React.FC<FaceTesterDrawerProps> = ({
   onClose,
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [stream, setStream] = useState<MediaStream | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
   const [isScanning, setIsScanning] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [identifyResult, setIdentifyResult] = useState<FaceIdentifyResult | null>(null);
 
-  const startCamera = async () => {
+  const stopCamera = useCallback(() => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+  }, []);
+
+  const startCamera = useCallback(async () => {
     try {
       setCameraError(null);
+      stopCamera();
       const mediaStream = await navigator.mediaDevices.getUserMedia({
         video: { width: 640, height: 480, facingMode: "user" },
       });
-      setStream(mediaStream);
+      streamRef.current = mediaStream;
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
       }
     } catch {
       setCameraError("Camera access denied or device not found.");
     }
-  };
-
-  const stopCamera = useCallback(() => {
-    if (stream) {
-      stream.getTracks().forEach((track) => track.stop());
-      setStream(null);
-    }
-  }, [stream]);
+  }, [stopCamera]);
 
   useEffect(() => {
     if (isOpen) {
@@ -62,7 +59,7 @@ export const FaceTesterDrawer: React.FC<FaceTesterDrawerProps> = ({
     return () => {
       stopCamera();
     };
-  }, [isOpen, stopCamera]);
+  }, [isOpen, startCamera, stopCamera]);
 
   const handleScanAndIdentify = async () => {
     if (!videoRef.current) return;

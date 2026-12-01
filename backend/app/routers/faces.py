@@ -162,7 +162,11 @@ def get_employee_face_templates(
     db: Session = Depends(get_db),
 ):
     """Retrieve all enrolled 5-angle face sample thumbnails and metadata for an employee."""
-    emp = db.query(Employee).filter(Employee.id == employee_id).first()
+    emp = (
+        db.query(Employee)
+        .filter(or_(Employee.id == employee_id, Employee.employee_id == employee_id))
+        .first()
+    )
     if not emp:
         raise HTTPException(status_code=404, detail="Employee not found.")
 
@@ -199,7 +203,11 @@ def enroll_employee_face(
     Processes images with OpenCV, extracts 128-d compressed embeddings,
     and stores WebP thumbnails in the uploads folder.
     """
-    emp = db.query(Employee).filter(Employee.id == employee_id).first()
+    emp = (
+        db.query(Employee)
+        .filter(or_(Employee.id == employee_id, Employee.employee_id == employee_id))
+        .first()
+    )
     if not emp:
         raise HTTPException(status_code=404, detail="Employee not found.")
 
@@ -285,7 +293,11 @@ def delete_employee_face_biometrics(
     db: Session = Depends(get_db),
 ):
     """Remove face biometric enrollment and disk files for an employee."""
-    emp = db.query(Employee).filter(Employee.id == employee_id).first()
+    emp = (
+        db.query(Employee)
+        .filter(or_(Employee.id == employee_id, Employee.employee_id == employee_id))
+        .first()
+    )
     if not emp:
         raise HTTPException(status_code=404, detail="Employee not found.")
 

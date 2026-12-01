@@ -565,7 +565,7 @@ export default function DashboardPage() {
       {/* Face Enrollment Modal */}
       {enrollingEmployee && (
         <FaceEnrollmentModal
-          employeeId={enrollingEmployee.employee_id}
+          employeeId={enrollingEmployee.id}
           employeeName={enrollingEmployee.full_name}
           onEnrollmentComplete={() => {
             setEnrollingEmployee(null);
