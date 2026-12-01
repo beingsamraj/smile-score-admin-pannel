@@ -42,7 +42,17 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# CORS Middleware
+# Global timing and audit middleware
+@app.middleware("http")
+async def add_process_time_header(request: Request, call_next):
+    start_time = time.time()
+    response = await call_next(request)
+    process_time = time.time() - start_time
+    response.headers["X-Process-Time"] = f"{process_time:.4f}s"
+    return response
+
+
+# CORS Middleware (registered last so it wraps outermost around middleware stack)
 origins = settings.CORS_ORIGINS
 if isinstance(origins, str):
     origins = [origins]
@@ -54,16 +64,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-# Global timing and audit middleware
-@app.middleware("http")
-async def add_process_time_header(request: Request, call_next):
-    start_time = time.time()
-    response = await call_next(request)
-    process_time = time.time() - start_time
-    response.headers["X-Process-Time"] = f"{process_time:.4f}s"
-    return response
 
 
 # Global Exception Handler

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { X, ShieldCheck, Calendar, Sparkles } from "lucide-react";
+import { X, ShieldCheck } from "lucide-react";
 import { api } from "@/lib/api";
 import { FaceTemplate } from "@/types/api";
 
@@ -13,6 +13,7 @@ interface FaceGalleryModalProps {
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
+const API_ORIGIN = API_BASE_URL.replace(/\/api\/v1\/?$/, "");
 
 export const FaceGalleryModal: React.FC<FaceGalleryModalProps> = ({
   employeeId,
@@ -73,7 +74,7 @@ export const FaceGalleryModal: React.FC<FaceGalleryModalProps> = ({
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
               {templates.map((t) => {
-                const imgUrl = `${API_BASE_URL}${t.thumbnail_url}`;
+                const imgUrl = `${API_ORIGIN}${t.thumbnail_url}`;
                 return (
                   <div
                     key={t.id}

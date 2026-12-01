@@ -94,6 +94,20 @@ def test_face_enrollment_and_matching():
     assert id_data["matched_employee"]["id"] == emp_id
     assert id_data["matched_angle"] == "center"
 
+    # 8. Test Thumbnail retrieval
+    thumb_res = client.get(templates[0]["thumbnail_url"])
+    assert thumb_res.status_code == 200, thumb_res.text
+
+    # 9. Test Delete Face Biometrics
+    del_res = client.delete(f"/api/v1/faces/{emp_id}", headers=headers)
+    assert del_res.status_code == 200, del_res.text
+    assert del_res.json()["success"] is True
+
+    # Confirm templates are gone
+    templates_after = client.get(f"/api/v1/faces/{emp_id}/templates", headers=headers)
+    assert templates_after.status_code == 200
+    assert len(templates_after.json()) == 0
+
     print("ALL FACE BIOMETRICS & 5-ANGLE TESTS PASSED!")
 
 

@@ -16,6 +16,7 @@ from app.models.system_models import (
     Department,
     HRAccount,
     FaceTemplate,
+    FingerprintRecord,
     AuditLog,
 )
 from app.schemas.admin import (
@@ -265,7 +266,6 @@ def enroll_employee_face(
         )
 
     # Update employee enrollment status
-    emp.has_face_enrolled = True
     emp.is_enrolled = True
     emp.face_id = f"FACE-{emp.employee_id}"
     emp.enrolled_at = datetime.now(timezone.utc)
@@ -311,11 +311,15 @@ def delete_employee_face_biometrics(
             pass
         db.delete(t)
 
-    emp.has_face_enrolled = False
+    has_fingerprint = (
+        db.query(FingerprintRecord).filter(FingerprintRecord.employee_id == emp.id).first() is not None
+        or bool(emp.fingerprint_id)
+    )
     emp.face_id = None
-    if not emp.has_fingerprint_enrolled:
+    if not has_fingerprint:
         emp.is_enrolled = False
         emp.enrolled_at = None
+    emp.updated_at = datetime.now(timezone.utc)
 
     audit = AuditLog(
         admin_id=current_admin.id,

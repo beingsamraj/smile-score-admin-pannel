@@ -7,13 +7,11 @@ import {
   RefreshCw,
   Search,
   Scan,
-  ShieldCheck,
   CheckCircle2,
   Clock,
   Layers,
   Trash2,
   Eye,
-  Filter,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { AdminSidebar } from "@/components/AdminSidebar";
@@ -21,10 +19,11 @@ import { FaceEnrollmentModal } from "@/components/FaceEnrollmentModal";
 import { FaceTesterDrawer } from "@/components/FaceTesterDrawer";
 import { FaceGalleryModal } from "@/components/FaceGalleryModal";
 import { api } from "@/lib/api";
-import { FaceSummary, FaceEmployeeItem, Factory, Department } from "@/types/api";
+import { FaceSummary, FaceEmployeeItem, Factory } from "@/types/api";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1";
+const API_ORIGIN = API_BASE_URL.replace(/\/api\/v1\/?$/, "");
 
 export default function FacesPage() {
   const router = useRouter();
@@ -46,7 +45,6 @@ export default function FacesPage() {
   const [departmentFilter, setDepartmentFilter] = useState("");
 
   const [factories, setFactories] = useState<Factory[]>([]);
-  const [departments, setDepartments] = useState<Department[]>([]);
 
   // Modals state
   const [enrollingEmp, setEnrollingEmp] = useState<FaceEmployeeItem | null>(null);
@@ -86,12 +84,8 @@ export default function FacesPage() {
   useEffect(() => {
     const loadMeta = async () => {
       try {
-        const [facs, depts] = await Promise.all([
-          api.getFactories("active"),
-          api.getDepartments(),
-        ]);
+        const facs = await api.getFactories("active");
         setFactories(facs);
-        setDepartments(depts);
       } catch {
         // Ignored
       }
@@ -294,7 +288,7 @@ export default function FacesPage() {
                           {emp.primary_thumbnail_url ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
-                              src={`${API_BASE_URL}${emp.primary_thumbnail_url}`}
+                              src={`${API_ORIGIN}${emp.primary_thumbnail_url}`}
                               alt={emp.full_name}
                               className="w-full h-full object-cover"
                             />
