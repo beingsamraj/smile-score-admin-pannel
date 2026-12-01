@@ -316,6 +316,85 @@ export interface CameraAnalyzeResult {
   message: string;
 }
 
+// -------------------------------------------------------------
+// Smile Score Dashboard & Analytics Types
+// -------------------------------------------------------------
+export interface SmileTrendPoint {
+  label: string;
+  date_key: string;
+  average_score: number;
+  scan_count: number;
+  positive_rate: number;
+}
+
+export interface FactoryComparisonItem {
+  factory_id: string;
+  factory_name: string;
+  factory_code: string;
+  employee_count: number;
+  scan_count: number;
+  average_smile_score: number;
+  positive_rate: number;
+  flagged_count: number;
+}
+
+export interface DepartmentTrendItem {
+  department_id: string;
+  department_name: string;
+  factory_name: string;
+  scan_count: number;
+  average_smile_score: number;
+  previous_score?: number | null;
+  trend_delta: number;
+  positive_rate: number;
+}
+
+export interface LowScoreAlertItem {
+  log_id: string;
+  employee_id: string;
+  employee_name: string;
+  factory_name?: string | null;
+  department_name?: string | null;
+  smile_score: number;
+  dominant_emotion: string;
+  status: string;
+  timestamp: string;
+  alert_reason: string;
+}
+
+export interface TopPerformerItem {
+  employee_id: string;
+  employee_name: string;
+  factory_name?: string | null;
+  department_name?: string | null;
+  average_smile_score: number;
+  scan_count: number;
+}
+
+export interface DashboardAnalytics {
+  period: "daily" | "weekly" | "monthly";
+  total_employees: number;
+  enrolled_employees: number;
+  active_employees: number;
+  total_factories: number;
+  total_departments: number;
+  total_scans: number;
+  period_average_score: number;
+  previous_period_average_score: number;
+  trend_delta: number;
+  daily_average_score: number;
+  weekly_average_score: number;
+  monthly_average_score: number;
+  positive_rate: number;
+  flagged_alerts_count: number;
+  trend_series: SmileTrendPoint[];
+  factory_comparison: FactoryComparisonItem[];
+  department_trends: DepartmentTrendItem[];
+  emotion_breakdown: Record<string, number>;
+  low_score_alerts: LowScoreAlertItem[];
+  top_performers: TopPerformerItem[];
+}
+
 export interface ApiResponseSuccess {
   success: boolean;
   message: string;

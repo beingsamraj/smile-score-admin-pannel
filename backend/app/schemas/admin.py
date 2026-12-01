@@ -388,6 +388,85 @@ class EmotionPaginatedResponse(BaseModel):
     total_pages: int
 
 
+# -------------------------------------------------------------
+# Smile Score Dashboard & Analytics Schemas
+# -------------------------------------------------------------
+class SmileTrendPoint(BaseModel):
+    label: str
+    date_key: str
+    average_score: float
+    scan_count: int
+    positive_rate: float
+
+
+class FactoryComparisonItem(BaseModel):
+    factory_id: str
+    factory_name: str
+    factory_code: str
+    employee_count: int
+    scan_count: int
+    average_smile_score: float
+    positive_rate: float
+    flagged_count: int
+
+
+class DepartmentTrendItem(BaseModel):
+    department_id: str
+    department_name: str
+    factory_name: str
+    scan_count: int
+    average_smile_score: float
+    previous_score: Optional[float] = None
+    trend_delta: float = 0.0
+    positive_rate: float
+
+
+class LowScoreAlertItem(BaseModel):
+    log_id: str
+    employee_id: str
+    employee_name: str
+    factory_name: Optional[str] = None
+    department_name: Optional[str] = None
+    smile_score: float
+    dominant_emotion: str
+    status: str
+    timestamp: datetime
+    alert_reason: str
+
+
+class TopPerformerItem(BaseModel):
+    employee_id: str
+    employee_name: str
+    factory_name: Optional[str] = None
+    department_name: Optional[str] = None
+    average_smile_score: float
+    scan_count: int
+
+
+class DashboardAnalyticsResponse(BaseModel):
+    period: str  # daily, weekly, monthly
+    total_employees: int
+    enrolled_employees: int
+    active_employees: int
+    total_factories: int
+    total_departments: int
+    total_scans: int
+    period_average_score: float
+    previous_period_average_score: float
+    trend_delta: float
+    daily_average_score: float
+    weekly_average_score: float
+    monthly_average_score: float
+    positive_rate: float
+    flagged_alerts_count: int
+    trend_series: List[SmileTrendPoint]
+    factory_comparison: List[FactoryComparisonItem]
+    department_trends: List[DepartmentTrendItem]
+    emotion_breakdown: dict
+    low_score_alerts: List[LowScoreAlertItem]
+    top_performers: List[TopPerformerItem]
+
+
 class MessageResponse(BaseModel):
     success: bool
     message: str

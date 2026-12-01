@@ -628,4 +628,22 @@ export const api = {
       method: "DELETE",
     });
   },
+
+  // -------------------------------------------------------------
+  // Smile Score Dashboard & Analytics APIs
+  // -------------------------------------------------------------
+  getDashboardSummary: async (): Promise<Record<string, number>> => {
+    return request<Record<string, number>>("/dashboard/summary");
+  },
+
+  getDashboardAnalytics: async (
+    period: "daily" | "weekly" | "monthly" = "daily",
+    factoryId?: string
+  ): Promise<import("@/types/api").DashboardAnalytics> => {
+    const params = new URLSearchParams({ period });
+    if (factoryId) params.append("factory_id", factoryId);
+    return request<import("@/types/api").DashboardAnalytics>(
+      `/dashboard/analytics?${params.toString()}`
+    );
+  },
 };

@@ -7,6 +7,7 @@ import { Employee, RecognitionLog } from "@/types/api";
 import { api } from "@/lib/api";
 import { FaceEnrollmentModal } from "@/components/FaceEnrollmentModal";
 import { AdminSidebar } from "@/components/AdminSidebar";
+import { SmileAnalyticsView } from "@/components/SmileAnalyticsView";
 import Link from "next/link";
 import {
   Users,
@@ -25,6 +26,7 @@ import {
   Network,
   UserCog,
   ArrowRight,
+  BarChart3,
 } from "lucide-react";
 
 export default function DashboardPage() {
@@ -39,7 +41,7 @@ export default function DashboardPage() {
   }, [authLoading, token, user, router]);
 
   // Dashboard state
-  const [activeTab, setActiveTab] = useState<"employees" | "register" | "logs">("employees");
+  const [activeTab, setActiveTab] = useState<"analytics" | "employees" | "register" | "logs">("analytics");
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [fetchingEmployees, setFetchingEmployees] = useState(false);
@@ -269,7 +271,18 @@ export default function DashboardPage() {
         )}
 
         {/* Navigation Tabs */}
-        <div className="flex border-b border-[#E2E8F0] gap-6">
+        <div className="flex flex-wrap border-b border-[#E2E8F0] gap-6">
+          <button
+            onClick={() => setActiveTab("analytics")}
+            className={`pb-3 text-sm font-semibold flex items-center gap-2 border-b-2 transition cursor-pointer ${
+              activeTab === "analytics"
+                ? "border-[#142D52] text-[#142D52]"
+                : "border-transparent text-[#64748B] hover:text-[#142D52]"
+            }`}
+          >
+            <BarChart3 className="w-4 h-4" /> Smile Score Analytics
+          </button>
+
           <button
             onClick={() => setActiveTab("employees")}
             className={`pb-3 text-sm font-semibold flex items-center gap-2 border-b-2 transition cursor-pointer ${
@@ -303,6 +316,9 @@ export default function DashboardPage() {
             <Activity className="w-4 h-4" /> Recognition Activity
           </button>
         </div>
+
+        {/* Tab 0: Smile Score Analytics */}
+        {activeTab === "analytics" && <SmileAnalyticsView />}
 
         {/* Tab 1: Employee Directory */}
         {activeTab === "employees" && (
