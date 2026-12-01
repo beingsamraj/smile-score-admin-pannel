@@ -467,6 +467,49 @@ class DashboardAnalyticsResponse(BaseModel):
     top_performers: List[TopPerformerItem]
 
 
+# -------------------------------------------------------------
+# Audit Logs & Security Center Schemas
+# -------------------------------------------------------------
+class AuditLogResponse(BaseModel):
+    id: str
+    admin_id: Optional[str] = None
+    admin_username: Optional[str] = "System"
+    admin_name: Optional[str] = "System"
+    action: str
+    ip_address: Optional[str] = None
+    details: Optional[str] = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class AuditLogPaginatedResponse(BaseModel):
+    items: List[AuditLogResponse]
+    total: int
+    page: int
+    size: int
+    total_pages: int
+    available_actions: List[str] = []
+
+
+class SecuritySummaryResponse(BaseModel):
+    total_audit_events: int
+    events_today: int
+    login_events_today: int
+    total_admins: int
+    active_admins: int
+    superadmin_count: int
+
+
+class AdminStatusUpdateRequest(BaseModel):
+    is_active: bool
+
+
+class AdminResetPasswordRequest(BaseModel):
+    new_password: str = Field(..., min_length=8)
+
+
 class MessageResponse(BaseModel):
     success: bool
     message: str

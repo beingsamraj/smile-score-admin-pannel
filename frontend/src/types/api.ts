@@ -411,6 +411,64 @@ export interface ReportPreview {
   summary: Record<string, number | string>;
 }
 
+// -------------------------------------------------------------
+// Audit Logs & Security Center Types
+// -------------------------------------------------------------
+export interface AuditLogItem {
+  id: string;
+  admin_id?: string | null;
+  admin_username?: string | null;
+  admin_name?: string | null;
+  action: string;
+  ip_address?: string | null;
+  details?: string | null;
+  created_at: string;
+}
+
+export interface AuditLogPaginated {
+  items: AuditLogItem[];
+  total: number;
+  page: number;
+  size: number;
+  total_pages: number;
+  available_actions: string[];
+}
+
+export interface SecuritySummary {
+  total_audit_events: number;
+  events_today: number;
+  login_events_today: number;
+  total_admins: number;
+  active_admins: number;
+  superadmin_count: number;
+}
+
+export interface AdminAccount {
+  id: string;
+  username: string;
+  email: string;
+  name: string;
+  role: "admin" | "superadmin";
+  is_active: boolean;
+  last_login_at?: string | null;
+  created_at: string;
+}
+
+export interface AdminCreateInput {
+  username: string;
+  email: string;
+  full_name: string;
+  password: string;
+  role: "admin" | "superadmin";
+}
+
+export interface AdminUpdateInput {
+  full_name?: string;
+  email?: string;
+  role?: "admin" | "superadmin";
+  is_active?: boolean;
+}
+
 export interface ApiResponseSuccess {
   success: boolean;
   message: string;

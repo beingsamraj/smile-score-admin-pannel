@@ -14,6 +14,7 @@ import {
   Fingerprint,
   Activity,
   FileSpreadsheet,
+  ShieldCheck,
   LogOut,
   Shield,
   Server,
@@ -88,6 +89,12 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ backendStatus = "onl
       name: "Reports & Exports",
       href: "/reports",
       icon: FileSpreadsheet,
+      badge: null,
+    },
+    {
+      name: "Security & Audits",
+      href: "/audit-logs",
+      icon: ShieldCheck,
       badge: "New",
     },
   ];

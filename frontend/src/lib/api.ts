@@ -732,4 +732,79 @@ export const api = {
     }
     return filename;
   },
+
+  // -------------------------------------------------------------
+  // Audit Logs & Admin Security Center APIs
+  // -------------------------------------------------------------
+  getSecuritySummary: async (): Promise<import("@/types/api").SecuritySummary> => {
+    return request<import("@/types/api").SecuritySummary>("/security/summary");
+  },
+
+  getAuditLogs: async (options?: {
+    action?: string;
+    admin_id?: string;
+    start_date?: string;
+    end_date?: string;
+    search?: string;
+    page?: number;
+    size?: number;
+  }): Promise<import("@/types/api").AuditLogPaginated> => {
+    const params = new URLSearchParams();
+    if (options?.action && options.action !== "all") params.append("action", options.action);
+    if (options?.admin_id && options.admin_id !== "all") params.append("admin_id", options.admin_id);
+    if (options?.start_date) params.append("start_date", options.start_date);
+    if (options?.end_date) params.append("end_date", options.end_date);
+    if (options?.search) params.append("search", options.search);
+    if (options?.page) params.append("page", options.page.toString());
+    if (options?.size) params.append("size", options.size.toString());
+    const qs = params.toString() ? `?${params.toString()}` : "";
+    return request<import("@/types/api").AuditLogPaginated>(`/security/audit-logs${qs}`);
+  },
+
+  getAdmins: async (search?: string): Promise<import("@/types/api").AdminAccount[]> => {
+    const qs = search ? `?search=${encodeURIComponent(search)}` : "";
+    return request<import("@/types/api").AdminAccount[]>(`/security/admins${qs}`);
+  },
+
+  createAdmin: async (
+    data: import("@/types/api").AdminCreateInput
+  ): Promise<import("@/types/api").AdminAccount> => {
+    return request<import("@/types/api").AdminAccount>("/security/admins", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  },
+
+  updateAdmin: async (
+    adminId: string,
+    data: import("@/types/api").AdminUpdateInput
+  ): Promise<import("@/types/api").AdminAccount> => {
+    return request<import("@/types/api").AdminAccount>(`/security/admins/${adminId}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    });
+  },
+
+  toggleAdminStatus: async (
+    adminId: string,
+    isActive: boolean
+  ): Promise<import("@/types/api").AdminAccount> => {
+    return request<import("@/types/api").AdminAccount>(`/security/admins/${adminId}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ is_active: isActive }),
+    });
+  },
+
+  resetAdminPassword: async (adminId: string, newPassword: string): Promise<ApiResponseSuccess> => {
+    return request<ApiResponseSuccess>(`/security/admins/${adminId}/reset-password`, {
+      method: "PATCH",
+      body: JSON.stringify({ new_password: newPassword }),
+    });
+  },
+
+  deleteAdmin: async (adminId: string): Promise<ApiResponseSuccess> => {
+    return request<ApiResponseSuccess>(`/security/admins/${adminId}`, {
+      method: "DELETE",
+    });
+  },
 };

@@ -18,6 +18,7 @@ from app.routers import (
     recognition,
     dashboard,
     reports,
+    security,
 )
 
 
@@ -98,3 +99,4 @@ app.include_router(fingerprints.router, prefix=settings.API_V1_STR)
 app.include_router(recognition.router, prefix=settings.API_V1_STR)
 app.include_router(dashboard.router, prefix=settings.API_V1_STR)
 app.include_router(reports.router, prefix=settings.API_V1_STR)
+app.include_router(security.router, prefix=settings.API_V1_STR)
