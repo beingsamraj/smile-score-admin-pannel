@@ -10,6 +10,7 @@ from app.models.system_models import (
     FaceTemplate,
     FingerprintRecord,
     EmotionLog,
+    AttendanceLog,
     AuditLog,
 )
 
@@ -25,5 +26,6 @@ __all__ = [
     "FaceTemplate",
     "FingerprintRecord",
     "EmotionLog",
+    "AttendanceLog",
     "AuditLog",
 ]

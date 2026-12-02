@@ -12,6 +12,7 @@ from app.models.system_models import (
     FaceTemplate,
     FingerprintRecord,
     EmotionLog,
+    AttendanceLog,
     AuditLog,
 )
 from app.core.config import settings

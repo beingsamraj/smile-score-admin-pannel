@@ -1,14 +1,15 @@
 import os
 from typing import Generator
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import declarative_base, sessionmaker, Session
 from app.core.config import settings
 
 db_url = settings.DATABASE_URL
 connect_args = {}
+is_sqlite = db_url.startswith("sqlite")
 
-if db_url.startswith("sqlite"):
-    connect_args = {"check_same_thread": False}
+if is_sqlite:
+    connect_args = {"check_same_thread": False, "timeout": 30}
     # If using relative sqlite path, always resolve relative to project root / database directory
     raw_path = db_url.replace("sqlite:///", "")
     if not os.path.isabs(raw_path):
@@ -28,6 +29,17 @@ engine = create_engine(
     connect_args=connect_args,
     pool_pre_ping=True,
 )
+
+if is_sqlite:
+    @event.listens_for(engine, "connect")
+    def set_sqlite_pragma(dbapi_connection, connection_record):
+        """Enable SQLite WAL mode and busy_timeout for safe dual-backend concurrency."""
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA journal_mode=WAL;")
+        cursor.execute("PRAGMA synchronous=NORMAL;")
+        cursor.execute("PRAGMA busy_timeout=10000;")
+        cursor.execute("PRAGMA foreign_keys=ON;")
+        cursor.close()
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 

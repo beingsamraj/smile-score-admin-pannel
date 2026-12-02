@@ -257,6 +257,26 @@ class EmotionLog(Base):
     raw_payload = Column(Text, nullable=True)
 
 
+class AttendanceLog(Base):
+    """Biometric login / check-in attendance logs written by User Panel & read by Admin Panel."""
+    __tablename__ = "attendance_logs"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()), index=True)
+    employee_uuid = Column(String(36), ForeignKey("employees.id", ondelete="SET NULL"), nullable=True, index=True)
+    employee_id = Column(String(16), nullable=False, index=True)
+    employee_name = Column(String(128), nullable=False)
+    factory_id = Column(String(36), nullable=True, index=True)
+    factory_name = Column(String(128), nullable=True)
+    department_id = Column(String(36), nullable=True, index=True)
+    department_name = Column(String(128), nullable=True)
+    face_confidence = Column(Float, nullable=True)
+    fingerprint_confidence = Column(Float, nullable=True)
+    verification_mode = Column(String(32), default="face_and_fingerprint", nullable=False)
+    device_id = Column(String(64), nullable=True)
+    check_in_at = Column(DateTime, default=get_utc_now, nullable=False, index=True)
+    status = Column(String(32), default="checked_in", nullable=False)
+
+
 class AuditLog(Base):
     """Admin security and audit trail."""
     __tablename__ = "audit_logs"

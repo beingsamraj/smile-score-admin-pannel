@@ -14,6 +14,7 @@ from app.models.system_models import (
     Factory,
     Department,
     EmotionLog,
+    AttendanceLog,
     AuditLog,
     FaceTemplate,
     FingerprintRecord,
@@ -142,7 +143,26 @@ def _build_report_dataset(
         face_emp_ids = {r[0] for r in db.query(FaceTemplate.employee_id).distinct().all()}
         fp_emp_ids = {r[0] for r in db.query(FingerprintRecord.employee_id).distinct().all()}
 
+        att_query = db.query(AttendanceLog)
+        if factory_id:
+            att_query = att_query.filter(AttendanceLog.factory_id == factory_id)
+        if department_id:
+            att_query = att_query.filter(AttendanceLog.department_id == department_id)
+        if start_dt:
+            att_query = att_query.filter(AttendanceLog.check_in_at >= start_dt)
+        if end_dt:
+            att_query = att_query.filter(AttendanceLog.check_in_at < end_dt)
+        all_att_logs = att_query.order_by(AttendanceLog.check_in_at.asc()).all()
+
+        att_by_emp: Dict[str, List[AttendanceLog]] = defaultdict(list)
+        for a in all_att_logs:
+            att_by_emp[a.employee_id].append(a)
+
         log_query = db.query(EmotionLog)
+        if factory_id:
+            log_query = log_query.filter(EmotionLog.factory_id == factory_id)
+        if department_id:
+            log_query = log_query.filter(EmotionLog.department_id == department_id)
         if start_dt:
             log_query = log_query.filter(EmotionLog.timestamp >= start_dt)
         if end_dt:
@@ -168,6 +188,7 @@ def _build_report_dataset(
         rows = []
         present_count = 0
         for emp in employees:
+            a_logs = att_by_emp.get(emp.employee_id, [])
             e_logs = logs_by_emp.get(emp.employee_id, [])
             has_face = emp.id in face_emp_ids or bool(emp.face_id)
             has_fp = emp.id in fp_emp_ids or bool(emp.fingerprint_id)
@@ -180,16 +201,29 @@ def _build_report_dataset(
             else:
                 bio = "Not Enrolled"
 
-            if e_logs:
+            avg_smile = (
+                round(sum(x.smile_score for x in e_logs) / len(e_logs), 1)
+                if e_logs
+                else "—"
+            )
+
+            if a_logs:
                 present_count += 1
+                check_ins = len(a_logs)
+                first_scan = a_logs[0].check_in_at.strftime("%Y-%m-%d %H:%M")
+                last_scan = a_logs[-1].check_in_at.strftime("%Y-%m-%d %H:%M")
+                att_status = "Present"
+            elif e_logs:
+                # Backward-compatible fallback for historical emotion-only check-ins
+                present_count += 1
+                check_ins = len(e_logs)
                 first_scan = e_logs[0].timestamp.strftime("%Y-%m-%d %H:%M")
                 last_scan = e_logs[-1].timestamp.strftime("%Y-%m-%d %H:%M")
-                avg_smile = round(sum(x.smile_score for x in e_logs) / len(e_logs), 1)
                 att_status = "Present"
             else:
+                check_ins = 0
                 first_scan = "—"
                 last_scan = "—"
-                avg_smile = "—"
                 att_status = "No Check-in" if emp.is_active else "Inactive"
 
             rows.append([
@@ -198,7 +232,7 @@ def _build_report_dataset(
                 fac_map.get(emp.factory_id, "—"),
                 dept_map.get(emp.department_id, emp.department or "—"),
                 bio,
-                len(e_logs),
+                check_ins,
                 first_scan,
                 last_scan,
                 avg_smile,
